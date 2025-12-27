@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>영어 지문 연습 웹앱</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
+      background: #ffffff;
+      color: #111827;
+      line-height: 1.6;
+    }
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    .app-header {
+      margin-bottom: 20px;
+    }
+    .app-header h1 {
+      margin: 0 0 6px;
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px 18px 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+    .view-header {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .hint {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+    .placeholder {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      padding: 8px 0;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-list.vertical {
+      flex-direction: column;
+    }
+    .list-item-card {
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      padding: 10px 12px;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .list-item-card.clickable {
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+    }
+    .list-item-card.clickable:hover {
+      background: #f3f4f6;
+      border-color: #d1d5db;
+      transform: translateY(-1px);
+    }
+    .item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+    .item-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-meta {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .btn {
+      padding: 7px 12px;
+      font-size: 0.9rem;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      cursor: pointer;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.06s ease, box-shadow 0.06s ease;
+      user-select: none;
+    }
+    .btn:hover {
+      background: #f3f4f6;
+      border-color: #cbd5e1;
+    }
+    .btn:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 1px 2px rgba(15,23,42,0.08);
+    }
+    .btn.primary {
+      border-color: #2563eb;
+      color: #1d4ed8;
+      background: #eff6ff;
+    }
+    .btn.primary:hover {
+      background: #dbeafe;
+      border-color: #1d4ed8;
+    }
+    .btn.ghost {
+      background: #ffffff;
+      border-color: transparent;
+      color: #4b5563;
+      padding-left: 4px;
+      padding-right: 8px;
+    }
+    .btn.ghost:hover {
+      background: #f3f4f6;
+      border-color: #e5e7eb;
+    }
+    .btn.small {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+    .btn.large {
+      padding: 10px 16px;
+      font-size: 0.98rem;
+      width: 100%;
+      justify-content: center;
+    }
+    .btn.danger {
+      border-color: #dc2626;
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+    .btn.danger:hover {
+      background: #fee2e2;
+      border-color: #b91c1c;
+    }
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .button-group.vertical {
+      flex-direction: column;
+    }
+
+    .score-text {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #374151;
+    }
+    .answer-area {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px dashed #e5e7eb;
+      background: #f9fafb;
+      font-size: 0.9rem;
+    }
+    .answer-area ol {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+    .answer-label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .sentence-card {
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      padding: 10px 12px;
+      background: #fafafa;
+      font-size: 0.93rem;
+      cursor: move;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.06s ease, box-shadow 0.06s ease;
+    }
+    .sentence-card:hover {
+      background: #f3f4f6;
+    }
+    .sentence-card.drag-card.dragging {
+      opacity: 0.7;
+      box-shadow: 0 4px 8px rgba(15,23,42,0.15);
+    }
+    .sentence-card.correct {
+      background: #e3f6e5;
+      border-color: #6cbf7a;
+    }
+    .sentence-card.incorrect {
+      background: #ffe3e3;
+      border-color: #f97373;
+    }
+
+    .sentence-select-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sentence-select-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      background: #fafafa;
+      font-size: 0.9rem;
+    }
+    .sentence-select-row input[type="checkbox"] {
+      margin-top: 3px;
+      cursor: pointer;
+    }
+
+    .small-message {
+      font-size: 0.8rem;
+      color: #ef4444;
+      margin-top: 6px;
+    }
+
+    .word-button-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .btn.word-btn {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.87rem;
+      background: #f9fafb;
+    }
+    .btn.word-btn:hover:not(:disabled) {
+      background: #e5e7eb;
+    }
+    .btn.word-btn.selected {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .btn.word-btn:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .user-answer-area {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      font-size: 0.9rem;
+      min-height: 36px;
+    }
+    .user-answer-label {
+      font-weight: 600;
+      font-size: 0.86rem;
+      margin-right: 4px;
+    }
+    .feedback-message {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .feedback-message.success {
+      color: #15803d;
+    }
+    .feedback-message.error {
+      color: #b91c1c;
+    }
+    .writing-progress {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .data-section {
+      margin-top: 6px;
+    }
+    .data-section h2 {
+      font-size: 1.0rem;
+      margin-bottom: 10px;
+    }
+    .data-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .data-block {
+      flex: 1 1 270px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      padding: 10px 12px;
+      background: #f9fafb;
+    }
+    .data-block h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      resize: vertical;
+      padding: 8px 9px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.8rem;
+      background: #ffffff;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px #2563eb22;
+    }
+    .data-message {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #4b5563;
+      min-height: 1em;
+    }
+    .data-message.success {
+      color: #15803d;
+    }
+    .data-message.error {
+      color: #b91c1c;
+    }
+
+    @media (max-width: 640px) {
+      .list-item-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .button-group {
+        flex-direction: row;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1>영어 지문 연습 웹앱</h1>
+      <p class="subtitle">수능특강 · 교과서 지문으로 문장 순서 & 영작 연습</p>
+    </header>
+
+    <main>
+      <!-- 카테고리 목록 -->
+      <section id="viewCategoryList" class="view active">
+        <div class="card">
+          <h2>카테고리 선택</h2>
+          <p class="hint">연습할 지문이 들어 있는 카테고리를 선택하세요.</p>
+          <div id="categoryList" class="card-list"></div>
+        </div>
+      </section>
+
+      <!-- 지문 목록 -->
+      <section id="viewItemList" class="view">
+        <div class="card">
+          <div class="view-header">
+            <button class="btn ghost" id="backToCategories">← 카테고리 목록</button>
+          </div>
+          <h2 id="itemListTitle"></h2>
+          <p class="hint">연습할 지문(문항)을 선택하세요.</p>
+          <div id="itemList" class="card-list"></div>
+        </div>
+      </section>
+
+      <!-- 연습 유형 선택 -->
+      <section id="viewPracticeType" class="view">
+        <div class="card">
+          <div class="view-header">
+            <button class="btn ghost" id="backToItems">← 지문 목록</button>
+          </div>
+          <h2 id="practiceTypeTitle"></h2>
+          <p class="hint">원하는 연습 유형을 선택하세요.</p>
+          <div class="button-group vertical">
+            <button id="btnOrderPractice" class="btn primary large">문장 순서 맞추기 연습</button>
+            <button id="btnWritingPractice" class="btn primary large">영작(단어 순서 맞추기) 연습</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 문장 순서 맞추기 연습 -->
+      <section id="viewOrderPractice" class="view">
+        <div class="card">
+          <div class="view-header">
+            <button class="btn ghost" id="backToPracticeTypeFromOrder">← 연습 유형 선택</button>
+          </div>
+          <h2 id="orderPracticeTitle"></h2>
+          <p class="hint">카드를 드래그해서 올바른 문장 순서로 정렬해 보세요.</p>
+          <div id="orderPracticeList" class="card-list vertical"></div>
+          <div id="orderPracticeScore" class="score-text"></div>
+          <div class="button-group">
+            <button class="btn" id="btnOrderCheck">정답 확인</button>
+            <button class="btn" id="btnOrderShowAnswer">정답 보기</button>
+            <button class="btn" id="btnOrderShuffle">다시 섞기</button>
+          </div>
+          <div id="orderCorrectAnswerArea" class="answer-area"></div>
+        </div>
+      </section>
+
+      <!-- 영작: 문장 선택 -->
+      <section id="viewWritingSentenceSelect" class="view">
+        <div class="card">
+          <div class="view-header">
+            <button class="btn ghost" id="backToPracticeTypeFromWritingSelect">← 연습 유형 선택</button>
+          </div>
+          <h2 id="writingSelectTitle"></h2>
+          <p class="hint">영작 연습에 사용할 문장을 선택하세요.</p>
+          <div id="writingSentenceList" class="sentence-select-list"></div>
+          <div class="button-group">
+            <button class="btn primary" id="btnStartWritingFromSelection">선택한 문장으로 영작 시작</button>
+          </div>
+          <div id="writingSelectMessage" class="small-message"></div>
+        </div>
+      </section>
+
+      <!-- 영작: 단어 순서 맞추기 -->
+      <section id="viewWritingPractice" class="view">
+        <div class="card">
+          <div class="view-header">
+            <button class="btn ghost" id="backToWritingSelectFromPractice">← 문장 선택</button>
+          </div>
+          <h2 id="writingPracticeTitle"></h2>
+          <div id="writingProgress" class="writing-progress"></div>
+          <p class="hint">단어 버튼을 차례대로 눌러 문장을 완성해 보세요.</p>
+          <div id="writingWordButtons" class="word-button-container"></div>
+          <div id="writingUserAnswer" class="user-answer-area"></div>
+          <div id="writingFeedback" class="feedback-message"></div>
+          <div id="writingCorrectAnswer" class="answer-area"></div>
+          <div class="button-group">
+            <button class="btn" id="btnWritingReset">초기화</button>
+            <button class="btn" id="btnWritingCheck">정답 확인</button>
+            <button class="btn" id="btnWritingShowAnswer">정답 보기</button>
+            <button class="btn primary" id="btnWritingNext">다음 문제</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 데이터 관리 섹션 -->
+      <section id="dataManagement" class="card data-section">
+        <h2>데이터 관리</h2>
+        <p class="hint">로컬 스토리지에 저장된 지문 데이터를 관리합니다. 이 앱은 브라우저 로컬에서만 동작합니다.</p>
+        <div class="data-grid">
+          <div class="data-block">
+            <h3>1) 새 지문(JSON) 추가</h3>
+            <p class="hint">아래 형식의 JSON을 붙여넣고 추가 버튼을 누르세요.</p>
+            <textarea id="inputSingleItemJson" placeholder='{
+  "category": "수능특강 라이트 13강",
+  "id": "1번",
+  "sentences": [
+    "문장1.",
+    "문장2.",
+    "문장3."
+  ]
+}'></textarea>
+            <div class="button-group" style="margin-top:6px;">
+              <button class="btn small primary" id="btnAddItem">추가</button>
+            </div>
+          </div>
+
+          <div class="data-block">
+            <h3>2) 데이터 내보내기 (백업)</h3>
+            <p class="hint">현재 로컬 스토리지의 전체 데이터를 JSON 문자열로 확인합니다.</p>
+            <textarea id="exportJson" readonly></textarea>
+            <div class="button-group" style="margin-top:6px;">
+              <button class="btn small" id="btnRefreshExport">새로고침</button>
+              <button class="btn small" id="btnCopyExport">복사</button>
+            </div>
+          </div>
+
+          <div class="data-block">
+            <h3>3) 데이터 가져오기 (복원)</h3>
+            <p class="hint">전체 JSON을 붙여넣고 덮어쓰기 버튼을 누르면 기존 데이터가 교체됩니다.</p>
+            <textarea id="importJson" placeholder='{
+  "categories": [
+    {
+      "name": "수능특강 라이트 13강",
+      "items": [
+        {
+          "id": "1번",
+          "sentences": ["..."]
+        }
+      ]
+    }
+  ]
+}'></textarea>
+            <div class="button-group" style="margin-top:6px;">
+              <button class="btn small danger" id="btnOverwriteImport">덮어쓰기</button>
+            </div>
+          </div>
+        </div>
+        <div id="dataMessage" class="data-message"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "englishPracticeData";
+
+    const appState = {
+      data: null,
+      currentCategoryName: null,
+      currentItemId: null,
+      currentItemSentences: [],
+      orderPractice: {
+        original: [],
+        order: []
+      },
+      writingPractice: {
+        problems: [],
+        currentIndex: 0,
+        currentSelection: []
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadOrInitData();
+      attachEventHandlers();
+      renderCategoryList();
+      refreshExportTextarea();
+      showView("viewCategoryList");
+    });
+
+    function loadOrInitData() {
+      let stored = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          stored = JSON.parse(raw);
+        }
+      } catch (e) {
+        stored = null;
+      }
+      if (!stored || !Array.isArray(stored.categories)) {
+        stored = createSampleData();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+      }
+      appState.data = stored;
+    }
+
+    function createSampleData() {
+      return {
+        categories: [
+          {
+            name: "수능특강 라이트 13강",
+            items: [
+              {
+                id: "1번",
+                sentences: [
+                  "First, social media helps me stay connected.",
+                  "Platforms like Instagram let me share updates and see what friends are doing.",
+                  "Even when we're far apart, social media keeps me close to important people, creating a sense of belonging."
+                ]
+              },
+              {
+                id: "2번",
+                sentences: [
+                  "However, social media can also be distracting.",
+                  "Notifications and endless scrolling can take away precious study time.",
+                  "It is important to use social media wisely and set boundaries."
+                ]
+              }
+            ]
+          },
+          {
+            name: "교과서 3과",
+            items: [
+              {
+                id: "본문",
+                sentences: [
+                  "Technology has changed the way we communicate with each other.",
+                  "We can now share our thoughts and feelings instantly through various apps.",
+                  "This convenience, however, also requires us to be more responsible users."
+                ]
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    function saveData() {
+      if (!appState.data) return;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.data));
+    }
+
+    function showView(viewId) {
+      const views = document.querySelectorAll(".view");
+      views.forEach(v => {
+        v.classList.toggle("active", v.id === viewId);
+      });
+    }
+
+    function attachEventHandlers() {
+      const backToCategories = document.getElementById("backToCategories");
+      const backToItems = document.getElementById("backToItems");
+      const backToPracticeTypeFromOrder = document.getElementById("backToPracticeTypeFromOrder");
+      const backToPracticeTypeFromWritingSelect = document.getElementById("backToPracticeTypeFromWritingSelect");
+      const backToWritingSelectFromPractice = document.getElementById("backToWritingSelectFromPractice");
+
+      if (backToCategories) {
+        backToCategories.addEventListener("click", () => {
+          showView("viewCategoryList");
+        });
+      }
+      if (backToItems) {
+        backToItems.addEventListener("click", () => {
+          showView("viewItemList");
+        });
+      }
+      if (backToPracticeTypeFromOrder) {
+        backToPracticeTypeFromOrder.addEventListener("click", () => {
+          showView("viewPracticeType");
+        });
+      }
+      if (backToPracticeTypeFromWritingSelect) {
+        backToPracticeTypeFromWritingSelect.addEventListener("click", () => {
+          showView("viewPracticeType");
+        });
+      }
+      if (backToWritingSelectFromPractice) {
+        backToWritingSelectFromPractice.addEventListener("click", () => {
+          showView("viewWritingSentenceSelect");
+        });
+      }
+
+      const btnOrderPractice = document.getElementById("btnOrderPractice");
+      const btnWritingPractice = document.getElementById("btnWritingPractice");
+      if (btnOrderPractice) {
+        btnOrderPractice.addEventListener("click", startOrderPractice);
+      }
+      if (btnWritingPractice) {
+        btnWritingPractice.addEventListener("click", () => {
+          startWritingSentenceSelect();
+        });
+      }
+
+      const btnOrderCheck = document.getElementById("btnOrderCheck");
+      const btnOrderShowAnswer = document.getElementById("btnOrderShowAnswer");
+      const btnOrderShuffle = document.getElementById("btnOrderShuffle");
+      if (btnOrderCheck) btnOrderCheck.addEventListener("click", checkOrderPractice);
+      if (btnOrderShowAnswer) btnOrderShowAnswer.addEventListener("click", showOrderCorrectAnswer);
+      if (btnOrderShuffle) btnOrderShuffle.addEventListener("click", reshuffleOrderPractice);
+
+      const btnStartWritingFromSelection = document.getElementById("btnStartWritingFromSelection");
+      if (btnStartWritingFromSelection) {
+        btnStartWritingFromSelection.addEventListener("click", startWritingPractice);
+      }
+
+      const btnWritingReset = document.getElementById("btnWritingReset");
+      const btnWritingCheck = document.getElementById("btnWritingCheck");
+      const btnWritingShowAnswer = document.getElementById("btnWritingShowAnswer");
+      const btnWritingNext = document.getElementById("btnWritingNext");
+      if (btnWritingReset) btnWritingReset.addEventListener("click", resetWritingSelection);
+      if (btnWritingCheck) btnWritingCheck.addEventListener("click", checkWritingAnswer);
+      if (btnWritingShowAnswer) btnWritingShowAnswer.addEventListener("click", showWritingCorrectAnswer);
+      if (btnWritingNext) btnWritingNext.addEventListener("click", goToNextWritingProblem);
+
+      const btnAddItem = document.getElementById("btnAddItem");
+      const btnRefreshExport = document.getElementById("btnRefreshExport");
+      const btnCopyExport = document.getElementById("btnCopyExport");
+      const btnOverwriteImport = document.getElementById("btnOverwriteImport");
+      if (btnAddItem) btnAddItem.addEventListener("click", handleAddItemJson);
+      if (btnRefreshExport) btnRefreshExport.addEventListener("click", refreshExportTextarea);
+      if (btnCopyExport) btnCopyExport.addEventListener("click", copyExportJson);
+      if (btnOverwriteImport) btnOverwriteImport.addEventListener("click", handleOverwriteImport);
+    }
+
+    function renderCategoryList() {
+      const container = document.getElementById("categoryList");
+      if (!container) return;
+      container.innerHTML = "";
+
+      if (!appState.data || !Array.isArray(appState.data.categories) || appState.data.categories.length === 0) {
+        container.innerHTML = '<p class="placeholder">카테고리를 추가해 주세요.</p>';
+        return;
+      }
+
+      appState.data.categories.forEach(cat => {
+        const card = document.createElement("div");
+        card.className = "list-item-card clickable";
+
+        const textWrap = document.createElement("div");
+        textWrap.className = "item-text";
+
+        const title = document.createElement("div");
+        title.className = "item-title";
+        title.textContent = cat.name;
+
+        const meta = document.createElement("div");
+        meta.className = "item-meta";
+        const count = Array.isArray(cat.items) ? cat.items.length : 0;
+        meta.textContent = "지문 " + count + "개";
+
+        textWrap.appendChild(title);
+        textWrap.appendChild(meta);
+
+        const btn = document.createElement("button");
+        btn.className = "btn small";
+        btn.textContent = "열기";
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openCategory(cat.name);
+        });
+
+        card.addEventListener("click", () => {
+          openCategory(cat.name);
+        });
+
+        card.appendChild(textWrap);
+        card.appendChild(btn);
+        container.appendChild(card);
+      });
+    }
+
+    function openCategory(categoryName) {
+      appState.currentCategoryName = categoryName;
+      appState.currentItemId = null;
+      appState.currentItemSentences = [];
+      renderItemList();
+      showView("viewItemList");
+    }
+
+    function getCurrentCategory() {
+      if (!appState.data || !Array.isArray(appState.data.categories)) return null;
+      return appState.data.categories.find(c => c.name === appState.currentCategoryName) || null;
+    }
+
+    function getCurrentItem() {
+      const cat = getCurrentCategory();
+      if (!cat || !Array.isArray(cat.items)) return null;
+      return cat.items.find(it => it.id === appState.currentItemId) || null;
+    }
+
+    function renderItemList() {
+      const container = document.getElementById("itemList");
+      const titleEl = document.getElementById("itemListTitle");
+      if (!container || !titleEl) return;
+
+      const cat = getCurrentCategory();
+      if (!cat) {
+        titleEl.textContent = "선택된 카테고리가 없습니다.";
+        container.innerHTML = '<p class="placeholder">카테고리를 다시 선택해 주세요.</p>';
+        return;
+      }
+
+      titleEl.textContent = cat.name + " - 지문 목록";
+      container.innerHTML = "";
+
+      if (!Array.isArray(cat.items) || cat.items.length === 0) {
+        container.innerHTML = '<p class="placeholder">이 카테고리에 등록된 지문이 없습니다.</p>';
+        return;
+      }
+
+      cat.items.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "list-item-card";
+
+        const textWrap = document.createElement("div");
+        textWrap.className = "item-text";
+
+        const title = document.createElement("div");
+        title.className = "item-title";
+        title.textContent = item.id || ("지문 " + (index + 1));
+
+        const meta = document.createElement("div");
+        meta.className = "item-meta";
+        const sentCount = Array.isArray(item.sentences) ? item.sentences.length : 0;
+        meta.textContent = "문장 " + sentCount + "개";
+
+        textWrap.appendChild(title);
+        textWrap.appendChild(meta);
+
+        const btn = document.createElement("button");
+        btn.className = "btn small primary";
+        btn.textContent = "연습하기";
+        btn.addEventListener("click", () => {
+          appState.currentItemId = item.id;
+          appState.currentItemSentences = Array.isArray(item.sentences) ? item.sentences.slice() : [];
+          updatePracticeTypeTitle();
+          showView("viewPracticeType");
+        });
+
+        card.appendChild(textWrap);
+        card.appendChild(btn);
+        container.appendChild(card);
+      });
+    }
+
+    function updatePracticeTypeTitle() {
+      const el = document.getElementById("practiceTypeTitle");
+      if (!el) return;
+      const cat = appState.currentCategoryName || "";
+      const itemId = appState.currentItemId || "";
+      el.textContent = cat && itemId ? cat + " - " + itemId : "연습 유형 선택";
+    }
+
+    function startOrderPractice() {
+      const sentences = appState.currentItemSentences || [];
+      if (!sentences || sentences.length === 0) {
+        alert("먼저 지문을 추가해 주세요.");
+        return;
+      }
+      appState.orderPractice.original = sentences.slice();
+      const n = sentences.length;
+      let indices = Array.from({ length: n }, (_, i) => i);
+      shuffle(indices);
+      if (n > 1 && indices.every((v, i) => v === i)) {
+        shuffle(indices);
+      }
+      appState.orderPractice.order = indices;
+
+      const titleEl = document.getElementById("orderPracticeTitle");
+      if (titleEl) {
+        const cat = appState.currentCategoryName || "";
+        const itemId = appState.currentItemId || "";
+        titleEl.textContent = (cat && itemId) ? (cat + " - " + itemId + " / 문장 순서 맞추기") : "문장 순서 맞추기 연습";
+      }
+      document.getElementById("orderPracticeScore").textContent = "";
+      document.getElementById("orderCorrectAnswerArea").innerHTML = "";
+      renderOrderPracticeList();
+      showView("viewOrderPractice");
+    }
+
+    function renderOrderPracticeList() {
+      const container = document.getElementById("orderPracticeList");
+      if (!container) return;
+      container.innerHTML = "";
+      const order = appState.orderPractice.order || [];
+      const original = appState.orderPractice.original || [];
+      order.forEach((origIdx, orderIdx) => {
+        const card = document.createElement("div");
+        card.className = "sentence-card drag-card";
+        card.draggable = true;
+        card.dataset.orderindex = String(orderIdx);
+        card.textContent = original[origIdx] || "";
+
+        card.addEventListener("dragstart", handleOrderDragStart);
+        card.addEventListener("dragover", handleOrderDragOver);
+        card.addEventListener("drop", handleOrderDrop);
+        card.addEventListener("dragend", handleOrderDragEnd);
+
+        container.appendChild(card);
+      });
+    }
+
+    function handleOrderDragStart(e) {
+      const idx = e.currentTarget.dataset.orderindex;
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", idx);
+      e.currentTarget.classList.add("dragging");
+    }
+
+    function handleOrderDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+    }
+
+    function handleOrderDrop(e) {
+      e.preventDefault();
+      const fromStr = e.dataTransfer.getData("text/plain");
+      const toStr = e.currentTarget.dataset.orderindex;
+      const from = parseInt(fromStr, 10);
+      const to = parseInt(toStr, 10);
+      if (isNaN(from) || isNaN(to) || from === to) return;
+      const order = appState.orderPractice.order;
+      const moved = order.splice(from, 1)[0];
+      order.splice(to, 0, moved);
+      appState.orderPractice.order = order;
+      renderOrderPracticeList();
+      document.getElementById("orderPracticeScore").textContent = "";
+    }
+
+    function handleOrderDragEnd(e) {
+      e.currentTarget.classList.remove("dragging");
+    }
+
+    function checkOrderPractice() {
+      const container = document.getElementById("orderPracticeList");
+      const scoreEl = document.getElementById("orderPracticeScore");
+      if (!container || !scoreEl) return;
+      const order = appState.orderPractice.order || [];
+      const n = order.length;
+      let correctCount = 0;
+      const cards = Array.from(container.children);
+      cards.forEach((card, idx) => {
+        const origIdx = order[idx];
+        if (origIdx === idx) {
+          correctCount++;
+          card.classList.add("correct");
+          card.classList.remove("incorrect");
+        } else {
+          card.classList.add("incorrect");
+          card.classList.remove("correct");
+        }
+      });
+      scoreEl.textContent = correctCount + " / " + n + " 문장을 올바른 순서로 배열했습니다.";
+    }
+
+    function showOrderCorrectAnswer() {
+      const area = document.getElementById("orderCorrectAnswerArea");
+      if (!area) return;
+      const original = appState.orderPractice.original || [];
+      if (!original.length) {
+        area.textContent = "표시할 정답이 없습니다.";
+        return;
+      }
+      area.innerHTML = "";
+      const label = document.createElement("div");
+      label.className = "answer-label";
+      label.textContent = "정답 순서";
+      const ol = document.createElement("ol");
+      original.forEach(sentence => {
+        const li = document.createElement("li");
+        li.textContent = sentence;
+        ol.appendChild(li);
+      });
+      area.appendChild(label);
+      area.appendChild(ol);
+    }
+
+    function reshuffleOrderPractice() {
+      const original = appState.orderPractice.original || [];
+      const n = original.length;
+      if (!n) return;
+      let indices = Array.from({ length: n }, (_, i) => i);
+      shuffle(indices);
+      if (n > 1 && indices.every((v, i) => v === i)) {
+        shuffle(indices);
+      }
+      appState.orderPractice.order = indices;
+      document.getElementById("orderPracticeScore").textContent = "";
+      document.getElementById("orderCorrectAnswerArea").innerHTML = "";
+      renderOrderPracticeList();
+    }
+
+    function startWritingSentenceSelect() {
+      const sentences = appState.currentItemSentences || [];
+      if (!sentences || sentences.length === 0) {
+        alert("먼저 지문을 추가해 주세요.");
+        return;
+      }
+      const titleEl = document.getElementById("writingSelectTitle");
+      if (titleEl) {
+        const cat = appState.currentCategoryName || "";
+        const itemId = appState.currentItemId || "";
+        titleEl.textContent = (cat && itemId) ? (cat + " - " + itemId + " / 영작 문장 선택") : "영작 문장 선택";
+      }
+      const msgEl = document.getElementById("writingSelectMessage");
+      if (msgEl) msgEl.textContent = "";
+      renderWritingSentenceSelectList();
+      showView("viewWritingSentenceSelect");
+    }
+
+    function renderWritingSentenceSelectList() {
+      const list = document.getElementById("writingSentenceList");
+      if (!list) return;
+      list.innerHTML = "";
+      const sentences = appState.currentItemSentences || [];
+      if (!sentences.length) {
+        list.innerHTML = '<p class="placeholder">선택할 문장이 없습니다.</p>';
+        return;
+      }
+      sentences.forEach((sentence, idx) => {
+        const row = document.createElement("label");
+        row.className = "sentence-select-row";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.dataset.index = String(idx);
+        const span = document.createElement("span");
+        span.textContent = sentence;
+        row.appendChild(checkbox);
+        row.appendChild(span);
+        list.appendChild(row);
+      });
+    }
+
+    function startWritingPractice() {
+      const list = document.getElementById("writingSentenceList");
+      const msgEl = document.getElementById("writingSelectMessage");
+      if (!list) return;
+      if (msgEl) msgEl.textContent = "";
+      const checked = list.querySelectorAll("input[type='checkbox']:checked");
+      if (!checked.length) {
+        if (msgEl) msgEl.textContent = "최소 한 개 이상의 문장을 선택해 주세요.";
+        alert("문장을 선택해 주세요.");
+        return;
+      }
+      const sentences = appState.currentItemSentences || [];
+      const problems = [];
+      checked.forEach(cb => {
+        const idx = parseInt(cb.dataset.index, 10);
+        if (!isNaN(idx) && sentences[idx]) {
+          const originalSentence = sentences[idx];
+          const words = preprocessSentence(originalSentence);
+          if (words.length > 0) {
+            const shuffledWords = shuffle(words.slice());
+            problems.push({
+              originalSentence,
+              words,
+              shuffledWords
+            });
+          }
+        }
+      });
+      if (!problems.length) {
+        if (msgEl) msgEl.textContent = "선택한 문장으로 만들 수 있는 문제가 없습니다.";
+        return;
+      }
+      appState.writingPractice.problems = problems;
+      appState.writingPractice.currentIndex = 0;
+      appState.writingPractice.currentSelection = [];
+      renderWritingPracticeProblem();
+      showView("viewWritingPractice");
+    }
+
+    function preprocessSentence(sentence) {
+      const lower = String(sentence || "").toLowerCase();
+      const stripped = lower.replace(/[.,!?;:]/g, "");
+      const parts = stripped.trim().split(/\s+/).filter(Boolean);
+      return parts;
+    }
+
+    function renderWritingPracticeProblem() {
+      const problems = appState.writingPractice.problems || [];
+      const idx = appState.writingPractice.currentIndex || 0;
+      if (!problems.length || !problems[idx]) return;
+      const problem = problems[idx];
+
+      const titleEl = document.getElementById("writingPracticeTitle");
+      if (titleEl) {
+        const cat = appState.currentCategoryName || "";
+        const itemId = appState.currentItemId || "";
+        titleEl.textContent = (cat && itemId) ? (cat + " - " + itemId + " / 영작 연습") : "영작 연습";
+      }
+
+      const progressEl = document.getElementById("writingProgress");
+      if (progressEl) {
+        progressEl.textContent = "문제 " + (idx + 1) + " / " + problems.length;
+      }
+
+      const wordContainer = document.getElementById("writingWordButtons");
+      const userAnswerEl = document.getElementById("writingUserAnswer");
+      const feedbackEl = document.getElementById("writingFeedback");
+      const answerEl = document.getElementById("writingCorrectAnswer");
+      const nextBtn = document.getElementById("btnWritingNext");
+
+      if (wordContainer) {
+        wordContainer.innerHTML = "";
+        problem.shuffledWords.forEach((word, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn word-btn";
+          btn.textContent = word;
+          btn.dataset.wordindex = String(i);
+          btn.addEventListener("click", () => {
+            appState.writingPractice.currentSelection.push(word);
+            btn.disabled = true;
+            btn.classList.add("selected");
+            updateWritingUserAnswer();
+            if (feedbackEl) {
+              feedbackEl.textContent = "";
+              feedbackEl.className = "feedback-message";
+            }
+          });
+          wordContainer.appendChild(btn);
+        });
+      }
+      appState.writingPractice.currentSelection = [];
+      if (userAnswerEl) {
+        userAnswerEl.innerHTML = '<span class="user-answer-label">내가 조합한 문장:</span>';
+      }
+      if (feedbackEl) {
+        feedbackEl.textContent = "";
+        feedbackEl.className = "feedback-message";
+      }
+      if (answerEl) {
+        answerEl.innerHTML = "";
+      }
+      if (nextBtn) {
+        nextBtn.textContent = (idx === problems.length - 1) ? "완료" : "다음 문제";
+      }
+    }
+
+    function updateWritingUserAnswer() {
+      const userAnswerEl = document.getElementById("writingUserAnswer");
+      if (!userAnswerEl) return;
+      const words = appState.writingPractice.currentSelection || [];
+      const text = words.join(" ");
+      userAnswerEl.innerHTML = '<span class="user-answer-label">내가 조합한 문장:</span>' + (text || "");
+    }
+
+    function resetWritingSelection() {
+      appState.writingPractice.currentSelection = [];
+      const wordButtons = document.querySelectorAll("#writingWordButtons .btn.word-btn");
+      wordButtons.forEach(btn => {
+        btn.disabled = false;
+        btn.classList.remove("selected");
+      });
+      const feedbackEl = document.getElementById("writingFeedback");
+      if (feedbackEl) {
+        feedbackEl.textContent = "";
+        feedbackEl.className = "feedback-message";
+      }
+      const answerEl = document.getElementById("writingCorrectAnswer");
+      if (answerEl) answerEl.innerHTML = "";
+      updateWritingUserAnswer();
+    }
+
+    function checkWritingAnswer() {
+      const problems = appState.writingPractice.problems || [];
+      const idx = appState.writingPractice.currentIndex || 0;
+      if (!problems.length || !problems[idx]) return;
+      const problem = problems[idx];
+      const feedbackEl = document.getElementById("writingFeedback");
+
+      const correctStr = problem.words.join(" ");
+      const userWords = appState.writingPractice.currentSelection || [];
+      const userStr = userWords.join(" ");
+
+      if (!userStr) {
+        if (feedbackEl) {
+          feedbackEl.textContent = "단어를 선택해 문장을 만들어 보세요.";
+          feedbackEl.className = "feedback-message error";
+        }
+        return;
+      }
+
+      if (userStr === correctStr) {
+        if (feedbackEl) {
+          feedbackEl.textContent = "정답입니다!";
+          feedbackEl.className = "feedback-message success";
+        }
+      } else {
+        if (feedbackEl) {
+          feedbackEl.textContent = "틀렸습니다. 다시 시도해 보세요.";
+          feedbackEl.className = "feedback-message error";
+        }
+      }
+    }
+
+    function showWritingCorrectAnswer() {
+      const problems = appState.writingPractice.problems || [];
+      const idx = appState.writingPractice.currentIndex || 0;
+      if (!problems.length || !problems[idx]) return;
+      const problem = problems[idx];
+      const answerEl = document.getElementById("writingCorrectAnswer");
+      if (!answerEl) return;
+      answerEl.innerHTML = "";
+      const label = document.createElement("div");
+      label.className = "answer-label";
+      label.textContent = "정답";
+      const processed = document.createElement("div");
+      processed.style.fontSize = "0.9rem";
+      processed.style.marginBottom = "4px";
+      processed.textContent = "전처리된 정답: " + problem.words.join(" ");
+      const original = document.createElement("div");
+      original.style.fontSize = "0.9rem";
+      original.textContent = "원문: " + problem.originalSentence;
+      answerEl.appendChild(label);
+      answerEl.appendChild(processed);
+      answerEl.appendChild(original);
+    }
+
+    function goToNextWritingProblem() {
+      const problems = appState.writingPractice.problems || [];
+      if (!problems.length) return;
+      if (appState.writingPractice.currentIndex < problems.length - 1) {
+        appState.writingPractice.currentIndex += 1;
+        renderWritingPracticeProblem();
+      } else {
+        alert("모든 문제를 풀었습니다.");
+        showView("viewPracticeType");
+      }
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    function handleAddItemJson() {
+      const textarea = document.getElementById("inputSingleItemJson");
+      if (!textarea) return;
+      const text = textarea.value.trim();
+      if (!text) {
+        setDataMessage("JSON을 입력해 주세요.", "error");
+        return;
+      }
+      let obj = null;
+      try {
+        obj = JSON.parse(text);
+      } catch (e) {
+        setDataMessage("JSON 형식이 잘못되었습니다.", "error");
+        return;
+      }
+      if (!obj || typeof obj !== "object") {
+        setDataMessage("JSON 형식이 잘못되었습니다.", "error");
+        return;
+      }
+      if (!obj.category || !obj.id || !Array.isArray(obj.sentences)) {
+        setDataMessage('필드 "category", "id", "sentences"가 필요합니다.', "error");
+        return;
+      }
+      addItemToData(obj);
+      setDataMessage("저장되었습니다.", "success");
+      textarea.value = "";
+      refreshExportTextarea();
+    }
+
+    function addItemToData(itemJson) {
+      if (!appState.data) {
+        appState.data = { categories: [] };
+      }
+      if (!Array.isArray(appState.data.categories)) {
+        appState.data.categories = [];
+      }
+      const categoryName = itemJson.category;
+      const newItem = {
+        id: itemJson.id,
+        sentences: Array.isArray(itemJson.sentences) ? itemJson.sentences.slice() : []
+      };
+      let category = appState.data.categories.find(c => c.name === categoryName);
+      if (!category) {
+        category = {
+          name: categoryName,
+          items: [newItem]
+        };
+        appState.data.categories.push(category);
+      } else {
+        if (!Array.isArray(category.items)) category.items = [];
+        const existingIdx = category.items.findIndex(it => it.id === newItem.id);
+        if (existingIdx >= 0) {
+          category.items[existingIdx] = newItem;
+        } else {
+          category.items.push(newItem);
+        }
+      }
+      saveData();
+      renderCategoryList();
+      if (appState.currentCategoryName === categoryName) {
+        renderItemList();
+      }
+    }
+
+    function refreshExportTextarea() {
+      const textarea = document.getElementById("exportJson");
+      if (!textarea) return;
+      if (!appState.data) {
+        textarea.value = "";
+        return;
+      }
+      textarea.value = JSON.stringify(appState.data, null, 2);
+    }
+
+    function copyExportJson() {
+      const textarea = document.getElementById("exportJson");
+      if (!textarea) return;
+      const text = textarea.value;
+      if (!text) {
+        setDataMessage("복사할 데이터가 없습니다.", "error");
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          setDataMessage("클립보드에 복사되었습니다.", "success");
+        }).catch(() => {
+          fallbackCopy(textarea);
+        });
+      } else {
+        fallbackCopy(textarea);
+      }
+    }
+
+    function fallbackCopy(textarea) {
+      textarea.focus();
+      textarea.select();
+      try {
+        const ok = document.execCommand("copy");
+        if (ok) {
+          setDataMessage("클립보드에 복사되었습니다.", "success");
+        } else {
+          setDataMessage("복사에 실패했습니다. 직접 복사해 주세요.", "error");
+        }
+      } catch (e) {
+        setDataMessage("복사에 실패했습니다. 직접 복사해 주세요.", "error");
+      }
+    }
+
+    function handleOverwriteImport() {
+      const textarea = document.getElementById("importJson");
+      if (!textarea) return;
+      const text = textarea.value.trim();
+      if (!text) {
+        setDataMessage("가져올 JSON을 입력해 주세요.", "error");
+        return;
+      }
+      let obj = null;
+      try {
+        obj = JSON.parse(text);
+      } catch (e) {
+        setDataMessage("JSON 형식이 잘못되었습니다.", "error");
+        return;
+      }
+      if (!obj || typeof obj !== "object" || !Array.isArray(obj.categories)) {
+        setDataMessage('최상위에 "categories" 배열이 있어야 합니다.', "error");
+        return;
+      }
+      appState.data = obj;
+      saveData();
+      appState.currentCategoryName = null;
+      appState.currentItemId = null;
+      appState.currentItemSentences = [];
+      renderCategoryList();
+      refreshExportTextarea();
+      setDataMessage("데이터를 덮어썼습니다.", "success");
+      showView("viewCategoryList");
+    }
+
+    function setDataMessage(message, type) {
+      const el = document.getElementById("dataMessage");
+      if (!el) return;
+      el.textContent = message || "";
+      el.className = "data-message";
+      if (type === "success") {
+        el.classList.add("success");
+      } else if (type === "error") {
+        el.classList.add("error");
+      }
+      if (message) {
+        setTimeout(() => {
+          if (el.textContent === message) {
+            el.textContent = "";
+            el.className = "data-message";
+          }
+        }, 3000);
+      }
+    }
+  </script>
+</body>
+</html>
